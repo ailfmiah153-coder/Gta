@@ -1,0 +1,276 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidVehicle(v) {
+      return v is string && v in ['BANSHEE', 'KURUMA', 'SANDKING', 'POLICE', 'BATI', 'BUZZARD', 'RHINO'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'cash', 'missionsCompleted', 'favoriteVehicle', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'cash', 'missionsCompleted', 'favoriteVehicle', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.cash is int && data.cash >= 0 && data.cash <= 999999999 &&
+             data.missionsCompleted is int && data.missionsCompleted >= 0 && data.missionsCompleted <= 100000 &&
+             isValidVehicle(data.favoriteVehicle) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCustomMission(data) {
+      return data.keys().hasAll([
+               'userId', 'title', 'briefing', 'objectiveType', 'district',
+               'startX', 'startZ', 'targetX', 'targetZ',
+               'rewardCash', 'timeLimitSec', 'wantedStars', 'vehicleType', 'aiGenerated',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'briefing', 'objectiveType', 'district',
+               'startX', 'startZ', 'targetX', 'targetZ',
+               'rewardCash', 'timeLimitSec', 'wantedStars', 'vehicleType', 'aiGenerated',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 60 &&
+             data.briefing is string && data.briefing.size() >= 1 && data.briefing.size() <= 400 &&
+             data.objectiveType is string && data.objectiveType in ['RACE', 'DELIVERY', 'SURVIVAL', 'STUNT'] &&
+             data.district is string && data.district.size() >= 1 && data.district.size() <= 40 &&
+             data.startX is number && data.startX >= -600 && data.startX <= 600 &&
+             data.startZ is number && data.startZ >= -600 && data.startZ <= 600 &&
+             data.targetX is number && data.targetX >= -600 && data.targetX <= 600 &&
+             data.targetZ is number && data.targetZ >= -600 && data.targetZ <= 600 &&
+             data.rewardCash is int && data.rewardCash >= 100 && data.rewardCash <= 500000 &&
+             data.timeLimitSec is int && data.timeLimitSec >= 15 && data.timeLimitSec <= 600 &&
+             data.wantedStars is int && data.wantedStars >= 0 && data.wantedStars <= 5 &&
+             isValidVehicle(data.vehicleType) &&
+             data.aiGenerated is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLobby(data) {
+      return data.keys().hasAll(['hostUid', 'name', 'visibility', 'status', 'memberUids', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['hostUid', 'name', 'visibility', 'status', 'memberUids', 'createdAt', 'updatedAt']) &&
+             data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.visibility == 'PUBLIC' &&
+             data.status in ['ACTIVE', 'CLOSED'] &&
+             data.memberUids is list && data.memberUids.size() <= 16 &&
+             (data.memberUids.size() == 0 || data.memberUids[0] is string) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLobbyPlayer(data) {
+      return data.keys().hasAll([
+               'userId', 'displayName', 'publicLobby', 'x', 'y', 'z', 'yaw', 'speed',
+               'inVehicle', 'vehicleType', 'wantedStars', 'talking', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'displayName', 'publicLobby', 'x', 'y', 'z', 'yaw', 'speed',
+               'inVehicle', 'vehicleType', 'wantedStars', 'talking', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.publicLobby == true &&
+             data.x is number && data.x >= -600 && data.x <= 600 &&
+             data.y is number && data.y >= -50 && data.y <= 300 &&
+             data.z is number && data.z >= -600 && data.z <= 600 &&
+             data.yaw is number && data.yaw >= -100 && data.yaw <= 100 &&
+             data.speed is number && data.speed >= -150 && data.speed <= 200 &&
+             data.inVehicle is bool &&
+             isValidVehicle(data.vehicleType) &&
+             data.wantedStars is int && data.wantedStars >= 0 && data.wantedStars <= 5 &&
+             data.talking is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidVoicePacket(data) {
+      return data.keys().hasAll([
+               'userId', 'senderName', 'publicLobby', 'audioBase64',
+               'sampleRate', 'durationMs', 'posX', 'posZ', 'createdAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'senderName', 'publicLobby', 'audioBase64',
+               'sampleRate', 'durationMs', 'posX', 'posZ', 'createdAt'
+             ]) &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 40 &&
+             data.publicLobby == true &&
+             data.audioBase64 is string && data.audioBase64.size() >= 4 && data.audioBase64.size() <= 120000 &&
+             data.sampleRate is int && data.sampleRate >= 4000 && data.sampleRate <= 48000 &&
+             data.durationMs is int && data.durationMs >= 100 && data.durationMs <= 12000 &&
+             data.posX is number && data.posX >= -600 && data.posX <= 600 &&
+             data.posZ is number && data.posZ >= -600 && data.posZ <= 600 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'cash', 'missionsCompleted', 'favoriteVehicle', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /missions/{missionId} {
+        allow get, list: if isSignedIn() && request.auth.uid == userId;
+
+        allow create: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(missionId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         isValidCustomMission(incoming());
+
+        allow update: if isSignedIn() &&
+                         isValidId(userId) &&
+                         isValidId(missionId) &&
+                         request.auth.uid == userId &&
+                         isValidCustomMission(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'briefing', 'objectiveType', 'district',
+                           'startX', 'startZ', 'targetX', 'targetZ',
+                           'rewardCash', 'timeLimitSec', 'wantedStars', 'vehicleType', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(missionId) && request.auth.uid == userId;
+      }
+    }
+
+    match /lobbies/{lobbyId} {
+      allow get: if isSignedIn() &&
+                    isValidId(lobbyId) &&
+                    (existing().visibility == 'PUBLIC' || request.auth.uid in existing().memberUids);
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'PUBLIC' || request.auth.uid in existing().memberUids);
+
+      allow create: if isSignedIn() &&
+                       isValidId(lobbyId) &&
+                       isValidLobby(incoming()) &&
+                       incoming().hostUid == request.auth.uid &&
+                       incoming().status == 'ACTIVE' &&
+                       request.auth.uid in incoming().memberUids &&
+                       incoming().memberUids.size() == 1;
+
+      allow update: if isSignedIn() &&
+                       isValidId(lobbyId) &&
+                       isValidLobby(incoming()) &&
+                       existing().status == 'ACTIVE' &&
+                       incoming().hostUid == existing().hostUid &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Host updating lobby metadata or closing lobby
+                         (existing().hostUid == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'status', 'updatedAt'])) ||
+                         // Player joining active lobby (only adding own UID)
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                          request.auth.uid in incoming().memberUids &&
+                          !(request.auth.uid in existing().memberUids) &&
+                          incoming().memberUids.hasAll(existing().memberUids) &&
+                          incoming().memberUids.size() == existing().memberUids.size() + 1) ||
+                         // Player leaving active lobby (only removing own UID)
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                          !(request.auth.uid in incoming().memberUids) &&
+                          request.auth.uid in existing().memberUids &&
+                          existing().memberUids.hasAll(incoming().memberUids) &&
+                          existing().memberUids.size() == incoming().memberUids.size() + 1)
+                       );
+
+      allow delete: if isSignedIn() && isValidId(lobbyId) && existing().hostUid == request.auth.uid;
+
+      match /players/{playerId} {
+        allow get: if isSignedIn() &&
+                      isValidId(lobbyId) &&
+                      isValidId(playerId) &&
+                      (existing().publicLobby == true || existing().userId == request.auth.uid);
+
+        allow list: if isSignedIn() &&
+                       (existing().publicLobby == true || existing().userId == request.auth.uid);
+
+        allow create: if isSignedIn() &&
+                         isValidId(lobbyId) &&
+                         isValidId(playerId) &&
+                         playerId == request.auth.uid &&
+                         incoming().userId == request.auth.uid &&
+                         isValidLobbyPlayer(incoming()) &&
+                         exists(/databases/$(database)/documents/lobbies/$(lobbyId));
+
+        allow update: if isSignedIn() &&
+                         isValidId(lobbyId) &&
+                         isValidId(playerId) &&
+                         playerId == request.auth.uid &&
+                         isValidLobbyPlayer(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'x', 'y', 'z', 'yaw', 'speed',
+                           'inVehicle', 'vehicleType', 'wantedStars', 'talking', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() &&
+                         isValidId(lobbyId) &&
+                         isValidId(playerId) &&
+                         playerId == request.auth.uid;
+      }
+
+      match /voice_comms/{packetId} {
+        allow get: if isSignedIn() &&
+                      isValidId(lobbyId) &&
+                      isValidId(packetId) &&
+                      (existing().publicLobby == true || existing().userId == request.auth.uid);
+
+        allow list: if isSignedIn() &&
+                       (existing().publicLobby == true || existing().userId == request.auth.uid);
+
+        allow create: if isSignedIn() &&
+                         isValidId(lobbyId) &&
+                         isValidId(packetId) &&
+                         incoming().userId == request.auth.uid &&
+                         isValidVoicePacket(incoming()) &&
+                         exists(/databases/$(database)/documents/lobbies/$(lobbyId));
+
+        allow update: if false;
+
+        allow delete: if isSignedIn() &&
+                         isValidId(lobbyId) &&
+                         isValidId(packetId) &&
+                         existing().userId == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Los Santosh",
+  "description": "3D open-world action exploration game by Rousan Habib with realistic driving physics, AI NPCs, custom missions, multiplayer lobbies, and online voice comms.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

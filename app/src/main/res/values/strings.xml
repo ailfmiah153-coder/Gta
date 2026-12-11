@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Los Santosh</string>
+    <string name="creator_credit">Created by Rousan Habib</string>
+    <string name="tagline">3D Open World • Physics • Custom Missions • Multiplayer Voice</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="solo_freeroam">Solo Freeroam</string>
+    <string name="online_multiplayer">Online Multiplayer</string>
+    <string name="custom_missions">Custom Missions &amp; AI</string>
+    <string name="garage_title">Starter Ride</string>
+    <string name="mic_permission_rationale">Microphone access is required for Push-to-Talk online voice chat in Los Santosh.</string>
+    <string name="voice_ptt_hint">HOLD TO TALK</string>
+    <string name="voice_transmitting">TRANSMITTING</string>
+    <string name="pause_title">Los Santosh Menu</string>
+    <string name="resume_game">Resume Game</string>
+    <string name="leave_world">Return to Hub</string>
+</resources>
